@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Note For You 💌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #fff5f8 0%, #ffe6ef 100%);
+      color: #5c3d46;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle floating hearts */
+    .bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -30px;
+      color: #ff9ebb;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.5; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+
+    /* ===== ENVELOPE ===== */
+    .envelope-box {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .envelope-box.hide {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .tap-text {
+      font-family: 'Caveat', cursive;
+      font-size: 1.7rem;
+      color: #d6457a;
+      margin-bottom: 18px;
+      animation: bob 2.2s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .envelope {
+      position: relative;
+      width: 280px;
+      height: 180px;
+      background: #ffc2d4;
+      border-radius: 12px;
+      box-shadow: 0 18px 36px rgba(214, 69, 122, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100px;
+      background: #ff9ebc;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-radius: 12px 12px 0 0;
+      transform-origin: top center;
+      transition: transform 0.6s ease;
+      z-index: 2;
+    }
+
+    .envelope.open::before {
+      transform: rotateX(180deg);
+    }
+
+    .heart-seal {
+      position: relative;
+      z-index: 3;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ff548b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 6px 14px rgba(255, 84, 139, 0.4);
+      animation: pulse 1.8s ease-in-out infinite;
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope.open .heart-seal {
+      opacity: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* ===== LETTER CARD ===== */
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      background: #fffdfb;
+      border-radius: 24px;
+      padding: 28px 26px 30px;
+      box-shadow: 0 20px 45px rgba(214, 69, 122, 0.14);
+      border: 1.5px solid #ffe0ea;
+      text-align: center;
+      display: none;
+      animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .card.show {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(26px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Single Photo Frame (same size and style as before) */
+    .photo-frame {
+      width: 100%;
+      height: 500px;
+      border-radius: 16px;
+      background: #fff0f5;
+      border: 2px dashed #ffb3c6;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 22px;
+      position: relative;
+      transition: border-color 0.2s ease;
+    }
+
+    .photo-frame:hover {
+      border-color: #ff6b9d;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: none;
+    }
+
+    .photo-placeholder {
+      color: #c97592;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .photo-placeholder span {
+      font-size: 2rem;
+    }
+
+    #photo-input {
+      display: none;
+    }
+
+    /* Letter Text */
+    .title {
+      font-family: 'Caveat', cursive;
+      font-size: 2.2rem;
+      color: #d6457a;
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+
+    .message {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #5c3d46;
+      white-space: pre-wrap;
+      margin-bottom: 22px;
+    }
+
+    .signoff {
+      font-family: 'Caveat', cursive;
+      font-size: 1.7rem;
+      color: #d6457a;
+      margin-bottom: 24px;
+    }
+
+    /* Send a Heart button */
+    .heart-btn {
+      border: none;
+      background: linear-gradient(135deg, #ff7aa8, #ff548b);
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 11px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 84, 139, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .heart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(255, 84, 139, 0.42);
+    }
+
+    .heart-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pop-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-size: 1.35rem;
+      animation: burst 0.95s ease-out forwards;
+    }
+
+    @keyframes burst {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+      100% { transform: translate(var(--x), var(--y)) scale(1.25); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" id="bg-hearts"></div>
+
+  <!-- Step 1: Simple Envelope -->
+  <div class="envelope-box" id="envelope-box">
+    <div class="tap-text">Tap to open 💌</div>
+    <div class="envelope" id="envelope">
+      <div class="heart-seal">♥</div>
+    </div>
+  </div>
+
+  <!-- Step 2: Simple Love Letter Card -->
+  <main class="card" id="card">
+    <label class="photo-frame" for="photo-input" title="Click to add a photo">
+      <img id="photo-preview" src="bebu.jpg" alt="Our photo" style="display: block;" />
+      <div class="photo-placeholder" id="photo-placeholder">
+        <span>📷</span>
+        
+      </div>
+    </label>
+    <input type="file" id="photo-input" accept="image/*" />
+
+    <h1 class="title">I'm so sorry, BEBU</h1>
+    <p class="message">I just wanted to say sorry for all the mistakes I made, and I’m willing to fix every single one of them. I don’t want to lose you because you are my world, you gave me all the love I never had before and treated me like a princess.<br>
+Thank you for every laugh, every little moment, and just for being you. I'm really lucky to have you in my life.</p>
+    <div class="signoff">— Always yours ❤️</div>
+
+    <button class="heart-btn" id="heart-btn">Send a Heart 💕</button>
+  </main>
+
+  <script>
+    const envelopeBox = document.getElementById('envelope-box');
+    const envelope = document.getElementById('envelope');
+    const card = document.getElementById('card');
+    const photoInput = document.getElementById('photo-input');
+    const photoPreview = document.getElementById('photo-preview');
+    const photoPlaceholder = document.getElementById('photo-placeholder');
+    const heartBtn = document.getElementById('heart-btn');
+
+    // Open envelope
+    envelopeBox.addEventListener('click', () => {
+      envelope.classList.add('open');
+      setTimeout(() => {
+        envelopeBox.classList.add('hide');
+        card.classList.add('show');
+      }, 520);
+    });
+
+    // Upload photo (displays in the frame for the current session)
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        photoPreview.src = ev.target.result;
+        photoPreview.style.display = 'block';
+        photoPlaceholder.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Send a Heart pop animation
+    heartBtn.addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top;
+      const icons = ['💗', '💕', '💖', '🌸'];
+
+      for (let i = 0; i < 14; i++) {
+        const h = document.createElement('span');
+        h.className = 'pop-heart';
+        h.textContent = icons[i % icons.length];
+        h.style.left = cx + 'px';
+        h.style.top = cy + 'px';
+        h.style.setProperty('--x', (Math.random() * 180 - 90) + 'px');
+        h.style.setProperty('--y', (-70 - Math.random() * 130) + 'px');
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 950);
+      }
+    });
+
+    // Floating background hearts
+    const bgHearts = document.getElementById('bg-hearts');
+    for (let i = 0; i < 12; i++) {
+      const el = document.createElement('span');
+      el.className = 'bg-heart';
+      el.textContent = '♥';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = (12 + Math.random() * 14) + 'px';
+      el.style.animationDuration = (10 + Math.random() * 10) + 's';
+      el.style.animationDelay = (-Math.random() * 15) + 's';
+      bgHearts.appendChild(el);
+    }
+  </script>
+</body>
+</html>
